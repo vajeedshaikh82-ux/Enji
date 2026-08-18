@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enji — A little world, told through my eyes.</title>
+<meta name="description" content="Enji's personal digital diary — music, movies, food, and small moments.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --white:#FFFFFF;
+    --paper:#FCFAF9;
+    --ink:#1B1D22;
+    --ink-soft:#5B5E68;
+    --pink:#F6C9D6;
+    --pink-deep:#E9A6BC;
+    --blue:#C7E1EE;
+    --blue-deep:#A8CFE3;
+    --line:rgba(27,29,34,0.08);
+    --shadow: 0 30px 60px -30px rgba(27,29,34,0.18);
+    --ease: cubic-bezier(.22,.61,.36,1);
+    --maxw: 1180px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important;}
+  }
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Manrope', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  h1,h2,h3,.serif{
+    font-family:'Fraunces', serif;
+    font-weight:400;
+    margin:0;
+  }
+
+  a{color:inherit;}
+  img{max-width:100%; display:block;}
+
+  .wrap{
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding:0 28px;
+  }
+
+  ::selection{background:var(--pink); color:var(--ink);}
+
+  :focus-visible{
+    outline:2px solid var(--blue-deep);
+    outline-offset:4px;
+    border-radius:4px;
+  }
+
+  /* NAV */
+  .nav{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:100;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px 28px;
+    mix-blend-mode:normal;
+    transition:background 0.4s var(--ease), backdrop-filter 0.4s var(--ease), box-shadow .4s var(--ease);
+  }
+  .nav.scrolled{
+    background:rgba(255,255,255,0.7);
+    backdrop-filter:blur(14px) saturate(160%);
+    -webkit-backdrop-filter:blur(14px) saturate(160%);
+    box-shadow:0 1px 0 var(--line);
+  }
+  .nav-logo{
+    font-family:'Fraunces', serif;
+    font-size:1.05rem;
+    letter-spacing:0.14em;
+  }
+  .nav-links{
+    display:flex;
+    gap:28px;
+    list-style:none;
+    margin:0; padding:0;
+    font-size:0.82rem;
+    letter-spacing:0.06em;
+  }
+  .nav-links a{
+    text-decoration:none;
+    color:var(--ink-soft);
+    position:relative;
+    padding-bottom:4px;
+  }
+  .nav-links a::after{
+    content:'';
+    position:absolute;
+    left:0; bottom:0;
+    width:0%; height:1px;
+    background:var(--ink);
+    transition:width .35s var(--ease);
+  }
+  .nav-links a:hover::after, .nav-links a:focus-visible::after{width:100%;}
+  .nav-links a:hover{color:var(--ink);}
+
+  @media (max-width:720px){
+    .nav-links{display:none;}
+  }
+
+  /* HERO */
+  .hero{
+    position:relative;
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:120px 24px 80px;
+    overflow:hidden;
+  }
+
+  .glow{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(80px);
+    opacity:0.55;
+    pointer-events:none;
+    will-change:transform;
+  }
+  .glow-pink{
+    width:480px; height:480px;
+    background:radial-gradient(circle, var(--pink) 0%, transparent 70%);
+    top:-120px; left:-100px;
+    animation:driftA 16s ease-in-out infinite;
+  }
+  .glow-blue{
+    width:520px; height:520px;
+    background:radial-gradient(circle, var(--blue) 0%, transparent 70%);
+    bottom:-160px; right:-140px;
+    animation:driftB 18s ease-in-out infinite;
+  }
+  @keyframes driftA{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(40px,30px) scale(1.08);}
+  }
+  @keyframes driftB{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(-30px,-25px) scale(1.05);}
+  }
+
+  .hero-profile{
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    overflow:hidden;
+    margin-bottom:28px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    opacity:0;
+    animation:riseIn .9s var(--ease) 0s forwards;
+  }
+  .hero-profile img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    transition:transform .5s var(--ease);
+  }
+  .hero-profile:hover img{
+    transform:scale(1.03);
+  }
+  @media (max-width:720px){
+    .hero-profile{
+      width:115px;
+      height:115px;
+      margin-bottom:22px;
+    }
+  }
+
+  .hero-eyebrow{
+    font-size:0.72rem;
+    letter-spacing:0.32em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:26px;
+    opacity:0;
+    animation:riseIn .9s var(--ease) 0.15s forwards;
+  }
+
+  .hero h1{
+    font-size:clamp(4.2rem, 16vw, 9.5rem);
+    line-height:0.92;
+    letter-spacing:-0.01em;
+    font-weight:400;
+    opacity:0;
+    animation:riseIn 1.1s var(--ease) 0.3s forwards;
+  }
+
+  .hero-tagline{
+    margin-top:26px;
+    font-size:clamp(1rem, 2.4vw, 1.25rem);
+    color:var(--ink-soft);
+    font-style:italic;
+    font-family:'Fraunces', serif;
+    max-width:480px;
+    opacity:0;
+    animation:riseIn 1.1s var(--ease) 0.55s forwards;
+  }
+
+  .hero-actions{
+    display:flex;
+    gap:16px;
+    margin-top:46px;
+    flex-wrap:wrap;
+    justify-content:center;
+    opacity:0;
+    animation:riseIn 1.1s var(--ease) 0.8s forwards;
+  }
+
+  @keyframes riseIn{
+    from{opacity:0; transform:translateY(18px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:14px 30px;
+    border-radius:100px;
+    font-size:0.85rem;
+    letter-spacing:0.04em;
+    text-decoration:none;
+    border:1px solid var(--ink);
+    transition:transform .35s var(--ease), background .35s var(--ease), color .35s var(--ease), box-shadow .35s var(--ease);
+    cursor:pointer;
+    background:transparent;
+    font-family:'Manrope', sans-serif;
+  }
+  .btn-primary{
+    background:var(--ink);
+    color:var(--white);
+  }
+  .btn-primary:hover{
+    transform:translateY(-2px);
+    box-shadow:0 14px 30px -10px rgba(27,29,34,0.4);
+  }
+  .btn-ghost:hover{
+    background:var(--ink);
+    color:var(--white);
+    transform:translateY(-2px);
+  }
+
+  .scroll-cue{
+    position:absolute;
+    bottom:36px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:0.68rem;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+  }
+  .scroll-line{
+    width:1px; height:34px;
+    background:linear-gradient(var(--ink-soft), transparent);
+    animation:scrollPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse{
+    0%,100%{opacity:0.3;}
+    50%{opacity:1;}
+  }
+
+  /* SECTION shared */
+  section{
+    padding:140px 0;
+    position:relative;
+  }
+  .section-head{
+    margin-bottom:64px;
+  }
+  .eyebrow{
+    font-size:0.72rem;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--pink-deep);
+    display:block;
+    margin-bottom:14px;
+  }
+  .section-title{
+    font-size:clamp(2.2rem, 5vw, 3.4rem);
+    letter-spacing:-0.01em;
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(36px);
+    transition:opacity 1s var(--ease), transform 1s var(--ease);
+  }
+  .reveal.is-visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+  .reveal-stagger > *{
+    opacity:0;
+    transform:translateY(28px);
+    transition:opacity .8s var(--ease), transform .8s var(--ease);
+  }
+  .reveal-stagger.is-visible > *{
+    opacity:1;
+    transform:translateY(0);
+  }
+  .reveal-stagger.is-visible > *:nth-child(1){transition-delay:0.05s;}
+  .reveal-stagger.is-visible > *:nth-child(2){transition-delay:0.15s;}
+  .reveal-stagger.is-visible > *:nth-child(3){transition-delay:0.25s;}
+
+  /* ABOUT */
+  .about{
+    background:var(--white);
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .about-grid{
+    display:grid;
+    grid-template-columns:0.9fr 1.1fr;
+    gap:60px;
+    align-items:center;
+  }
+  .about-number{
+    font-family:'Fraunces', serif;
+    font-size:clamp(9rem, 22vw, 15rem);
+    line-height:0.8;
+    background:linear-gradient(160deg, var(--pink-deep), var(--blue-deep));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    font-weight:400;
+    user-select:none;
+  }
+  .about-number-label{
+    font-size:0.78rem;
+    letter-spacing:0.24em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-top:-10px;
+  }
+  .about-copy p{
+    font-size:1.15rem;
+    line-height:1.75;
+    color:var(--ink-soft);
+    margin:0 0 20px;
+  }
+  .about-copy p:last-child{margin-bottom:0;}
+  .about-copy strong{color:var(--ink); font-weight:600;}
+
+  @media (max-width:800px){
+    .about-grid{grid-template-columns:1fr; gap:20px; text-align:center;}
+    .about-number-label{text-align:center;}
+  }
+
+  /* MUSIC */
+  .music{
+    background:linear-gradient(180deg, var(--paper) 0%, #FBF1F4 60%, var(--paper) 100%);
+  }
+  .music-card{
+    display:flex;
+    align-items:center;
+    gap:36px;
+    background:rgba(255,255,255,0.65);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,0.6);
+    border-radius:28px;
+    padding:40px;
+    box-shadow:var(--shadow);
+    max-width:640px;
+  }
+  .vinyl{
+    width:130px; height:130px;
+    border-radius:50%;
+    flex-shrink:0;
+    background:
+      radial-gradient(circle at center, var(--paper) 0 8%, transparent 8.5%),
+      repeating-radial-gradient(circle at center, #22242b 0, #22242b 2px, #2c2f38 3px, #2c2f38 4px);
+    position:relative;
+    animation:spin 9s linear infinite paused;
+    box-shadow:0 10px 26px -8px rgba(0,0,0,0.35);
+  }
+  .music-card.playing .vinyl{animation-play-state:running;}
+  .vinyl::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    margin:auto;
+    width:46px; height:46px;
+    border-radius:50%;
+    background:linear-gradient(160deg, var(--pink-deep), var(--blue-deep));
+  }
+  @keyframes spin{
+    to{transform:rotate(360deg);}
+  }
+  .music-info{flex:1; min-width:0;}
+  .music-eyebrow{
+    font-size:0.7rem;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .music-title{
+    font-family:'Fraunces', serif;
+    font-size:2rem;
+    margin:6px 0 4px;
+  }
+  .music-sub{color:var(--ink-soft); font-size:0.92rem; margin-bottom:20px;}
+  .music-controls{
+    display:flex;
+    align-items:center;
+    gap:18px;
+  }
+  .play-btn{
+    width:52px; height:52px;
+    border-radius:50%;
+    border:1px solid var(--ink);
+    background:var(--white);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:transform .3s var(--ease), background .3s var(--ease);
+    flex-shrink:0;
+  }
+  .play-btn:hover{transform:scale(1.06); background:var(--pink);}
+  .play-btn svg{width:16px; height:16px; fill:var(--ink);}
+  .bars{
+    display:flex;
+    align-items:flex-end;
+    gap:4px;
+    height:22px;
+  }
+  .bars span{
+    width:3px;
+    background:var(--pink-deep);
+    border-radius:2px;
+    height:6px;
+    animation:bar 1s ease-in-out infinite;
+    animation-play-state:paused;
+  }
+  .music-card.playing .bars span{animation-play-state:running;}
+  .bars span:nth-child(1){animation-delay:0s;}
+  .bars span:nth-child(2){animation-delay:0.15s;}
+  .bars span:nth-child(3){animation-delay:0.3s;}
+  .bars span:nth-child(4){animation-delay:0.45s;}
+  @keyframes bar{
+    0%,100%{height:6px;}
+    50%{height:20px;}
+  }
+  .music-link{
+    margin-top:22px;
+    font-size:0.8rem;
+    color:var(--ink-soft);
+    text-decoration:none;
+    border-bottom:1px solid var(--line);
+    padding-bottom:2px;
+    display:inline-block;
+    transition:color .3s var(--ease), border-color .3s var(--ease);
+  }
+  .music-link:hover{color:var(--ink); border-color:var(--ink);}
+
+  @media (max-width:560px){
+    .music-card{flex-direction:column; text-align:center; padding:32px 24px;}
+    .music-controls{justify-content:center;}
+  }
+
+  /* MOVIES */
+  .movies{background:var(--white); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .movies-intro{
+    max-width:560px;
+    font-size:1.1rem;
+    line-height:1.75;
+    color:var(--ink-soft);
+    margin-bottom:56px;
+  }
+  .movie-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:22px;
+  }
+  .movie-card{
+    position:relative;
+    border-radius:18px;
+    overflow:hidden;
+    aspect-ratio:2/3;
+    background:var(--paper);
+    border:1px solid var(--line);
+    cursor:default;
+  }
+  .movie-card img{
+    width:100%; height:100%;
+    object-fit:cover;
+    transition:transform .7s var(--ease), filter .7s var(--ease);
+  }
+  .movie-card:hover img{transform:scale(1.06); filter:brightness(0.85);}
+  .movie-tag{
+    position:absolute;
+    top:14px; left:14px;
+    font-size:0.62rem;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    background:rgba(255,255,255,0.85);
+    backdrop-filter:blur(6px);
+    padding:6px 10px;
+    border-radius:100px;
+    color:var(--ink);
+  }
+  .movie-overlay{
+    position:absolute;
+    left:0; right:0; bottom:0;
+    padding:20px 16px;
+    background:linear-gradient(0deg, rgba(0,0,0,0.55), transparent);
+    color:#fff;
+    font-family:'Fraunces', serif;
+    font-size:1.05rem;
+    opacity:0;
+    transform:translateY(8px);
+    transition:opacity .5s var(--ease), transform .5s var(--ease);
+  }
+  .movie-card:hover .movie-overlay{opacity:1; transform:translateY(0);}
+
+  @media (max-width:800px){
+    .movie-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:480px){
+    .movie-grid{grid-template-columns:1fr 1fr; gap:14px;}
+  }
+
+  /* FOOD */
+  .food{
+    background:linear-gradient(180deg, var(--paper) 0%, #EFF6FA 60%, var(--paper) 100%);
+  }
+  .food-grid{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:56px;
+    align-items:center;
+  }
+  .food-image{
+    border-radius:24px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    aspect-ratio:4/3;
+  }
+  .food-image img{width:100%; height:100%; object-fit:cover;}
+  .food-title{
+    font-size:clamp(2rem, 4.5vw, 2.8rem);
+    margin-bottom:18px;
+  }
+  .food-copy{
+    color:var(--ink-soft);
+    font-size:1.1rem;
+    line-height:1.75;
+  }
+  .food-meta{
+    display:flex;
+    gap:28px;
+    margin-top:28px;
+    padding-top:24px;
+    border-top:1px solid var(--line);
+  }
+  .food-meta div{font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-soft);}
+  .food-meta strong{display:block; font-family:'Fraunces', serif; font-size:1.1rem; color:var(--ink); font-weight:400; text-transform:none; letter-spacing:0; margin-top:4px;}
+
+  @media (max-width:800px){
+    .food-grid{grid-template-columns:1fr;}
+  }
+
+  /* FAVORITES */
+  .favorites{background:var(--white); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .fav-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+  }
+  .fav-card{
+    padding:38px 28px;
+    border-radius:22px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    transition:transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease);
+  }
+  .fav-card:hover{
+    transform:translateY(-6px);
+    box-shadow:var(--shadow);
+    border-color:transparent;
+  }
+  .fav-icon{
+    width:44px; height:44px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:22px;
+    background:linear-gradient(160deg, var(--pink), var(--blue));
+  }
+  .fav-icon svg{width:18px; height:18px; stroke:var(--ink); fill:none; stroke-width:1.5;}
+  .fav-label{
+    font-size:0.72rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .fav-value{
+    font-family:'Fraunces', serif;
+    font-size:1.7rem;
+  }
+
+  @media (max-width:800px){
+    .fav-grid{grid-template-columns:1fr; }
+  }
+
+  /* FINAL CTA */
+  .finale{
+    text-align:center;
+    padding:180px 24px;
+    position:relative;
+    overflow:hidden;
+  }
+  .finale h2{
+    font-size:clamp(2rem, 5.5vw, 3.4rem);
+    max-width:640px;
+    margin:0 auto;
+    line-height:1.3;
+  }
+  .finale-sub{
+    margin-top:20px;
+    color:var(--ink-soft);
+    font-size:1rem;
+  }
+
+  /* FOOTER */
+  footer{
+    padding:36px 24px;
+    text-align:center;
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    letter-spacing:0.04em;
+    border-top:1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="nav-logo">ENJI</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#music">Music</a></li>
+    <li><a href="#movies">Movies</a></li>
+    <li><a href="#food">Food</a></li>
+    <li><a href="#favorites">Favorites</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="glow glow-pink" aria-hidden="true"></div>
+  <div class="glow glow-blue" aria-hidden="true"></div>
+  <div class="hero-profile">
+    <img src="enji-profile.jpg" alt="Enji profile photo">
+  </div>
+  <span class="hero-eyebrow">A personal digital diary</span>
+  <h1>ENJI</h1>
+  <p class="hero-tagline">A little world, told through my eyes.</p>
+  <div class="hero-actions">
+    <a href="#about" class="btn btn-primary">Explore Me</a>
+    <a href="#favorites" class="btn btn-ghost">My Favorites</a>
+  </div>
+  <div class="scroll-cue" aria-hidden="true">
+    <span>Scroll</span>
+    <span class="scroll-line"></span>
+  </div>
+</header>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="wrap about-grid">
+    <div class="reveal">
+      <div class="about-number">15</div>
+      <div class="about-number-label">Years, so far</div>
+    </div>
+    <div class="about-copy reveal">
+      <span class="eyebrow">About</span>
+      <p>I'm <strong>Enji</strong> — this is a quiet corner of the internet that belongs to me. Not a resume, not a highlight reel. Just a small, honest space for the things I actually love.</p>
+      <p>Most of my world lives in <strong>movies</strong> — I like getting lost in a screen for a couple of hours. Music finds its way into everything I do, and there are a few small, ordinary things — a song, a meal, a scene — that mean more to me than they probably should.</p>
+      <p>This page is where I keep them.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MUSIC -->
+<section class="music" id="music">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">My Soundtrack</span>
+      <h2 class="section-title">The song I keep returning to.</h2>
+    </div>
+
+    <div class="music-card reveal" id="musicCard">
+      <div class="vinyl" aria-hidden="true"></div>
+      <div class="music-info">
+        <span class="music-eyebrow">Currently on repeat</span>
+        <h3 class="music-title">Iris</h3>
+        <p class="music-sub">A song that just feels like home.</p>
+        <div class="music-controls">
+          <button class="play-btn" id="playBtn" aria-label="Toggle play animation for Iris">
+            <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <div class="bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <a class="music-link" href="#" onclick="return false;" aria-disabled="true">Listen on your favorite platform →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MOVIES -->
+<section class="movies" id="movies">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Through the Screen</span>
+      <h2 class="section-title">Movies are where I disappear for a while.</h2>
+    </div>
+    <p class="movies-intro reveal">Watching movies is one of my favorite ways to spend an evening. This little shelf is reserved for the films that matter to me most — placeholders for now, waiting to be filled in.</p>
+
+    <div class="movie-grid reveal-stagger">
+      <div class="movie-card">
+        <img src="https://images.unsplash.com/photo-1489599162946-4842e7838c58?auto=format&fit=crop&w=500&q=60" alt="Placeholder — favorite movie slot one, to be added" loading="lazy">
+        <span class="movie-tag">Placeholder</span>
+        <div class="movie-overlay">To be added</div>
+      </div>
+      <div class="movie-card">
+        <img src="https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?auto=format&fit=crop&w=500&q=60" alt="Placeholder — favorite movie slot two, to be added" loading="lazy">
+        <span class="movie-tag">Placeholder</span>
+        <div class="movie-overlay">To be added</div>
+      </div>
+      <div class="movie-card">
+        <img src="https://images.unsplash.com/photo-1594909122845-11baa439b7bf?auto=format&fit=crop&w=500&q=60" alt="Placeholder — favorite movie slot three, to be added" loading="lazy">
+        <span class="movie-tag">Placeholder</span>
+        <div class="movie-overlay">To be added</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOD -->
+<section class="food" id="food">
+  <div class="wrap food-grid">
+    <div class="food-image reveal">
+      <img src="https://images.unsplash.com/photo-1529563021893-cc83c992d75d?auto=format&fit=crop&w=900&q=70" alt="Sate Ayam, skewered grilled chicken with peanut sauce" loading="lazy">
+    </div>
+    <div class="reveal">
+      <span class="eyebrow">A Taste I Love</span>
+      <h2 class="food-title">Sate Ayam</h2>
+      <p class="food-copy">Grilled chicken skewers, smoky off the coals, dipped in a rich peanut sauce — it's the dish I'd choose without a second thought. Simple, comforting, and always exactly what it needs to be.</p>
+      <div class="food-meta">
+        <div>Origin<strong>Indonesia</strong></div>
+        <div>Category<strong>Comfort food</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAVORITES -->
+<section class="favorites" id="favorites">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">In Short</span>
+      <h2 class="section-title">A few of my favorite things.</h2>
+    </div>
+    <div class="fav-grid reveal-stagger">
+      <div class="fav-card">
+        <div class="fav-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <div class="fav-label">Music</div>
+        <div class="fav-value">Iris</div>
+      </div>
+      <div class="fav-card">
+        <div class="fav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/></svg></div>
+        <div class="fav-label">Movies</div>
+        <div class="fav-value">Watching movies</div>
+      </div>
+      <div class="fav-card">
+        <div class="fav-icon"><svg viewBox="0 0 24 24"><path d="M6 3v18M6 3c0 4 4 4 4 8s-4 4-4 8M14 3v7a3 3 0 0 0 6 0V3M17 10v11"/></svg></div>
+        <div class="fav-label">Food</div>
+        <div class="fav-value">Sate Ayam</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="finale">
+  <div class="glow glow-pink" style="top:-40px; left:-100px; opacity:0.35;" aria-hidden="true"></div>
+  <div class="glow glow-blue" style="bottom:-60px; right:-100px; opacity:0.35;" aria-hidden="true"></div>
+  <h2 class="reveal">Thanks for visiting Enji's little world.</h2>
+  <p class="finale-sub reveal">Come back anytime — there's always a little more to add.</p>
+</section>
+
+<footer>© 2026 Enji</footer>
+
+<script>
+  // Nav background on scroll
+  const nav = document.getElementById('nav');
+  const onScroll = () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  };
+  document.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal, .reveal-stagger');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // Music card play toggle
+  const musicCard = document.getElementById('musicCard');
+  const playBtn = document.getElementById('playBtn');
+  const playIcon = document.getElementById('playIcon');
+  const playPath = 'M8 5v14l11-7z';
+  const pausePath = 'M7 5h4v14H7zM13 5h4v14h-4z';
+  let playing = false;
+  playBtn.addEventListener('click', () => {
+    playing = !playing;
+    musicCard.classList.toggle('playing', playing);
+    playIcon.querySelector('path').setAttribute('d', playing ? pausePath : playPath);
+    playBtn.setAttribute('aria-label', playing ? 'Pause animation for Iris' : 'Play animation for Iris');
+  });
+</script>
+
+</body>
+</html>
